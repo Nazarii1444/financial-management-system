@@ -65,6 +65,38 @@ export interface TransactionInput {
   note?: string | null;
 }
 
+/** Transaction pre-filled from a receipt photo (POST /files/receipts) — reviewed and confirmed by the user */
+export interface TransactionDraft {
+  amount: string | null;
+  name: string;
+  kind: TxKindValue;
+  category_name: string;
+  currency: string;
+  date: string | null;
+  tags: string[];
+  note: string | null;
+  merchant: string | null;
+  confidence: 'high' | 'medium' | 'low' | 'none';
+  confidence_score: number;
+  amount_source: 'fiscal_qr' | 'ocr' | null;
+  is_complete: boolean;
+  retake_recommended: boolean;
+}
+
+export interface ReceiptScanOut {
+  id_: number;
+  transaction_id: number | null;
+  original_filename: string;
+  content_type: string;
+  file_size: number;
+  created_at: string;
+  draft: TransactionDraft;
+}
+
+export interface ReceiptTransactionOut {
+  transaction: TransactionOut;
+}
+
 export interface CategoriesList {
   expense: string[];
   income: string[];

@@ -27,7 +27,7 @@ async def init_db(drop: bool = False) -> None:
             await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     await engine.dispose()
-    print("✅  Tables are ready.")
+    print("Tables are ready.")
 
 
 if __name__ == "__main__":

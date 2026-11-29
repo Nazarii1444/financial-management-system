@@ -19,6 +19,7 @@ import {
   CalendarDays,
   Receipt,
   Trash,
+  Camera,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -44,6 +45,7 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { TransactionFormDialog } from '../components/transactions/TransactionFormDialog';
 import { CalendarExportDialog, type CalendarTab } from '../components/transactions/CalendarExportDialog';
 import { TrashDialog } from '../components/transactions/TrashDialog';
+import { ReceiptDialog } from '../components/transactions/ReceiptDialog';
 import { ExportDialog } from '../components/transactions/ExportDialog';
 import { ImportDialog } from '../components/transactions/ImportDialog';
 import { CURRENCIES, type RecurringOut, type TransactionOut } from '../types/api';
@@ -68,6 +70,7 @@ export function Transactions() {
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [pages, setPages] = useState(1);
   const [trashOpen, setTrashOpen] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
   // Server-side search is typo-tolerant; wait for a pause in typing
@@ -247,6 +250,10 @@ export function Transactions() {
             <Trash className="w-4 h-4 mr-2" />
             {t.history.trash}
           </Button>
+          <Button variant="outline" size="sm" onClick={() => setReceiptOpen(true)}>
+            <Camera className="w-4 h-4 mr-2" />
+            {t.receipts.button}
+          </Button>
           <Button
             size="sm"
             onClick={() => {
@@ -315,7 +322,7 @@ export function Transactions() {
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="flex items-center gap-2 text-gray-600">
               {t.history.month}
-              <Input type="month" className="w-[160px]" value={month} onChange={(e) => pickMonth(e.target.value)} />
+              <Input type="month" className="w-auto" value={month} onChange={(e) => pickMonth(e.target.value)} />
             </label>
             <label className="flex items-center gap-2 text-gray-600">
               {t.transactions.from}
@@ -643,6 +650,7 @@ export function Transactions() {
       </Card>
 
       <TrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
+      <ReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} categories={categories.data} />
       <ExportDialog
         open={exportOpen}
         onOpenChange={setExportOpen}

@@ -452,6 +452,23 @@ const en = {
     dismiss: 'No, thanks',
   },
 
+  receipts: {
+    button: 'From receipt',
+    title: 'Add from a receipt',
+    hint: 'Take a photo of a receipt or choose a file — the amount, date, shop and category are filled in automatically, you only check them.',
+    choose: 'Choose photo or PDF',
+    formats: 'JPEG, PNG, WEBP or PDF, up to 20 MB',
+    scanning: 'Reading the receipt…',
+    review: 'Check the recognised data',
+    fromQr: 'Amount taken from the fiscal QR code',
+    confidence: 'Recognition confidence: {level}',
+    levels: { high: 'high', medium: 'medium', low: 'low', none: 'none' },
+    retake: 'The total was not found — enter the amount or take a clearer photo.',
+    another: 'Another photo',
+    create: 'Create transaction',
+    created: 'Transaction added from the receipt',
+  },
+
   frequency: {
     DAILY: 'Daily',
     WEEKLY: 'Weekly',
@@ -1395,6 +1412,23 @@ const uk: Translations = {
     suggestion: 'Ви {count} разів купували «{name}» за місяць (зазвичай {amount}). Створити шаблон?',
     accept: 'Створити шаблон',
     dismiss: 'Ні, дякую',
+  },
+
+  receipts: {
+    button: 'З чека',
+    title: 'Додати з чека',
+    hint: 'Сфотографуйте чек або виберіть файл — сума, дата, магазин і категорія заповняться автоматично, вам лишиться їх перевірити.',
+    choose: 'Вибрати фото або PDF',
+    formats: 'JPEG, PNG, WEBP або PDF, до 20 МБ',
+    scanning: 'Розпізнаємо чек…',
+    review: 'Перевірте розпізнані дані',
+    fromQr: 'Суму взято з фіскального QR-коду',
+    confidence: 'Впевненість розпізнавання: {level}',
+    levels: { high: 'висока', medium: 'середня', low: 'низька', none: 'немає' },
+    retake: 'Підсумкову суму не знайдено — введіть її або сфотографуйте чек чіткіше.',
+    another: 'Інше фото',
+    create: 'Створити транзакцію',
+    created: 'Транзакцію додано з чека',
   },
 
   frequency: {

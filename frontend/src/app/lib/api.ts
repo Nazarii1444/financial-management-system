@@ -22,6 +22,8 @@ import type {
   PeriodComparisonOut,
   RecurringInput,
   RecurringOut,
+  ReceiptScanOut,
+  ReceiptTransactionOut,
   RecurringSummary,
   SafeToSpendOut,
   StatementImportResult,
@@ -310,6 +312,19 @@ export const transactionsApi = {
   },
   confirmStatement: (input: { bank: string; update_balance: boolean; rows: StatementImportRow[] }) =>
     post<StatementImportResult>('/transactions/import/statement/confirm', input),
+};
+
+export const receiptsApi = {
+  /** Upload a photo / PDF of a receipt → OCR → transaction draft (nothing is created yet) */
+  scan: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return post<ReceiptScanOut>('/files/receipts', form);
+  },
+  /** Create the transaction from the draft; send only edited fields, or {} to accept as-is */
+  confirm: (id: number, input: Partial<TransactionInput>) =>
+    post<ReceiptTransactionOut>(`/files/receipts/${id}/transaction`, input),
+  remove: (id: number) => del(`/files/receipts/${id}`),
 };
 
 export const trashApi = {
