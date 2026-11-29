@@ -135,3 +135,71 @@ Locust — окрема залежність, у `requirements.txt` застос
 2. Оптимізація, коміт.
 3. Перезапустити сервер (ті самі `--workers`), 3 × `run --label after`.
 4. `compare before.json after.json`.
+
+## 7. Вимірювання для диплома: три версії коду на великій базі (~20 хв)
+
+Порівнюються три версії серверного коду:
+
+| версія | що це | код пошуку | індекси `transactions` |
+|---|---|---|---|
+| `v0` | до оптимізацій | `loadtest/versions/v0/` — об'єкти ORM, без кешування | без `(user_id, date)`, є дубль `ix_transactions_id_` |
+| `v1` | після перших оптимізацій (Python) | `loadtest/versions/v1/` — кешування нечіткого порівняння, стовпці замість ORM, одна оцінка на однаковий текст | як у `v0` |
+| `v2` | після других оптимізацій (БД) | поточний код у `src/` — двокроковий запит з `GROUP BY` | `(user_id, date)`, без дубля |
+
+Порядок дій (з теки `backend/`; PostgreSQL запущений, порт 8002 вільний):
+
+```bash
+.venv/Scripts/python -m loadtest.bulk_db                                   # 1. окрема база: 1 млн транзакцій 200 користувачів (~1–2 хв, один раз)
+.venv/Scripts/python -m loadtest.stages --db financialdb_bench --reset-seed  # 2. 3 версії × 3 прогони (~20 хв)
+.venv/Scripts/python -m loadtest.summary                                   # 3. таблиці results/bench_summary.md і .csv
+```
+
+Що робить `stages.py`:
+
+- для кожного прогону по черзі (`v0 v1 v2`, `v0 v1 v2`, `v0 v1 v2`) підставляє код версії й індекси,
+  запускає uvicorn (4 процеси) і `fastrun.py`;
+- `fastrun.py` вимірює **всі маршрути в одному процесі Locust** (без запуску окремого процесу на кожен
+  маршрут): 20 віртуальних користувачів, 0,5 с розгону, потім 3 с вимірювання. Повільні маршрути
+  вимірюються, доки не набереться щонайменше 20 запитів (але не довше 20 с), щоб p95/p99 не рахувалися
+  з кількох значень. Потім змішаний сценарій, 10 с;
+- тестовий сервер запускається з `NOTIFICATIONS_ENABLED=false`: щогодинна розсилка сповіщень під час старту
+  перераховує всі бюджети (без індексу — сотні повних переглядів таблиці транзакцій) і спотворювала б вимірювання;
+- маршрути — ті, що в таблицях диплома (`fastrun.py`, `READ_ROUTES` / `WRITE_ROUTES`), 27 задач;
+- наприкінці (також після Ctrl+C чи помилки) повертає поточний код і фінальні індекси.
+
+**Не запускайте дві серії одночасно** (наприклад, у двох терміналах): вони підмінятимуть код одна одній
+і ділитимуть порт. `stages.py` відмовиться стартувати, якщо порт зайнятий, якщо існує
+`results/.stages.lock`, або якщо в `src/transactions/services` лишилася підмінена версія після
+перерваного запуску (тоді: `git checkout -- src/transactions/services/fuzzy.py src/transactions/services/search_service.py`).
+
+Корисні параметри:
+
+```bash
+.venv/Scripts/python -m loadtest.stages --db financialdb_bench --rounds 1                 # один прогін, ~7 хв
+.venv/Scripts/python -m loadtest.stages --db financialdb_bench --duration 5 --mixed-duration 20   # довші вікна
+.venv/Scripts/python -m loadtest.stages --versions v0,v2 --only tx_search_text,export_csv  # окремі маршрути
+.venv/Scripts/python -m loadtest.stages --tag test1                                       # окрема серія → summary --tag test1
+```
+
+`summary.py` бере медіану прогонів і пише `results/<tag>_summary.md` (огляд + таблиця для кожної версії:
+операція, маршрут, RPS, p50, p95, p99, помилки) і `results/<tag>_summary.csv` (для Excel).
+
+## 8. Велика база (`bulk_db.py`)
+
+`bulk_db.py` створює **окрему** базу `financialdb_bench` поруч із робочою (той самий сервер PostgreSQL і
+облікові дані з `src/.env`), застосовує міграції й заповнює її даними «фонових» користувачів. Робоча база
+(`DB_NAME` з `src/.env`) не змінюється.
+
+```bash
+.venv/Scripts/python -m loadtest.bulk_db                                    # 200 користувачів, 1 000 000 транзакцій
+.venv/Scripts/python -m loadtest.bulk_db --transactions 500000 --users 100
+.venv/Scripts/python -m loadtest.bulk_db --recreate                         # створити заново
+.venv/Scripts/python -m loadtest.bulk_db --scale 3                          # інших таблиць утричі більше
+.venv/Scripts/python -m loadtest.bulk_db --drop                             # видалити базу
+```
+
+На кожного фонового користувача (× `--scale`): 10 регулярних платежів, 10 шаблонів, 5 цілей, 3 бюджети
+з учасниками, 50 записів у кошику, 200 подій безпеки, 50 надісланих сповіщень, налаштування сповіщень;
+чеки — для 2 % усіх транзакцій. Назви, категорії й суми транзакцій — з того самого списку, що й у
+`seed.py`. Фонові користувачі не можуть увійти (недійсний хеш пароля). Тестовий користувач створюється
+окремо через API (`stages.py --reset-seed`) і має свої 2000 транзакцій.

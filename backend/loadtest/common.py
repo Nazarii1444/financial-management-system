@@ -8,7 +8,7 @@ DEFAULT_HOST = os.getenv("LOADTEST_HOST", "http://127.0.0.1:8002")
 # Dedicated benchmark account — test values only, never a real user.
 LOADTEST_EMAIL = os.getenv("LOADTEST_EMAIL", "loadtest-bench@example.com")
 LOADTEST_USERNAME = os.getenv("LOADTEST_USERNAME", "loadtest_bench")
-LOADTEST_PASSWORD = os.getenv("LOADTEST_PASSWORD", "Bench#Load2026!x7Q")
+LOADTEST_PASSWORD = os.getenv("LOADTEST_PASSWORD", "Qz7#Mvx2026!pRt")  # must not contain the name/e-mail (password policy)
 
 # Names used to find seeded objects again (seed.py creates them, locustfile reads them).
 SEED_BUDGET_NAME = "LT budget"
